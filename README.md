@@ -34,7 +34,7 @@ Set up a GitHub personal access token (PAT) with the required permissions.
 > **Notes**
 >
 > 1. _If you are using GitHub Actions, the default `GITHUB_TOKEN` lacks the admin permissions needed to read branch protection settings._<br>
-> 1. _GitHub Apps do not support GitHub REST API endpoints /users and /user/repos. Thus, we only support the use of classic and fine-grained personal access token_.
+> 1. _GitHub App does not support GitHub REST API endpoints /users and /user/repos. Thus, we only support the use of classic and fine-grained personal access token_.
 
 <br>
 

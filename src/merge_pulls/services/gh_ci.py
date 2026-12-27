@@ -333,53 +333,6 @@ def _extract_result_or_handle_error(result: Any, task_name: str, repo: str, supp
         return cast(Tuple[Any, Any], result)[1]
 
 
-async def _fetch_ci_status_with_fallback(gh: Any, pr_repo: str, pr_sha: str, task_name: str) -> dict | None:
-    """
-    Fetch CI status, falling back to status API if check-suites returns 403.
-
-    Fine-grained PATs on private repos with zero check-suites return 403 instead of empty array.
-    In this case, we fall back to the status API to get CI test results.
-
-    Args:
-        gh: Authenticated Github client instance.
-        pr_repo: Repository full name.
-        pr_sha: Commit SHA.
-        task_name: Name of the task for error logging.
-
-    Returns:
-        CI status body dict with check_suites or status data, or None if both APIs fail.
-    """
-    # First, try check-suites API
-    endpoint = f"/repos/{pr_repo}/commits/{pr_sha}/check-suites"
-    hdrs = {"Accept": "application/vnd.github+json"}
-    try:
-        _, ci_status = await asyncio.to_thread(
-            gh.requester.requestJsonAndCheck, "GET", endpoint, parameters=None, headers=hdrs
-        )
-        return ci_status
-    except GithubException as e:
-        if e.status == 403:
-            # Check-suites API returned 403 (likely fine-grained PAT on private repo with no suites)
-            # Fall back to status API
-            # print(f"⚠️  Check-suites API returned 403 for {pr_repo}, falling back to status API")
-            endpoint = f"/repos/{pr_repo}/commits/{pr_sha}/status"
-            try:
-                _, status_body = await asyncio.to_thread(gh.requester.requestJsonAndCheck, "GET", endpoint)
-                # Convert status API format to check-suites format for compatibility
-                # status API returns: state (success/pending/failure), statuses (list)
-                # We convert to check-suites-like format
-                return _convert_status_to_check_suites_format(status_body)
-            except GithubException as e2:
-                print(f"⚠️  Status API fallback also failed for {pr_repo}: {e2}")
-                return None
-        else:
-            print(f"⚠️  Check-suites API failed for {pr_repo}: {e}")
-            return None
-    except Exception as e:
-        print(f"⚠️  CI status fetch failed for {pr_repo}: {e}")
-        return None
-
-
 def _evaluate_ci_status(ci_status_body: dict) -> str | None:
     """
     Evaluate CI status and return merge readiness.

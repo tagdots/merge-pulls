@@ -1,21 +1,3 @@
-"""
-CLI tool to automate pull request merging.
-
-This module provides functionality to:
-- Get a list of repositories across organizations and users
-- Filter repositories with open pull requests
-- Filter pull requests by label, base branch, title prefix, and owner
-- Evaluate merge readiness based on CI status and code review approvals
-- Execute batch merge operations across multiple repositories
-
-Key Features:
-- Concurrent processing using asyncio for efficiency
-- Support for dry-run mode to preview merges without executing
-- Filtering by multiple criteria (labels, branch, prefix, owner)
-- Merge method selection (merge, rebase, squash)
-- Bypass review count option to merge without sufficient approvals
-"""
-
 import asyncio
 import os
 import sys
@@ -148,7 +130,11 @@ async def main(
     repo_type: str,
 ) -> None:
     """
-    Main CLI entry point to merge pull requests
+    This CLI tool automates merging pull requests on GitHub.
+
+    Support dry-run mode to preview merging pull requests.
+
+    Require GitHub token (see permission details on README).
 
     \f
     Executes the complete workflow:
